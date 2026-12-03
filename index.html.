@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>AI StudyMate</title>
+
+<style>
+:root {
+  --bg: #090909;
+  --panel: #141414;
+  --card: #1c1c1c;
+  --silver: #c5c5c5;
+  --white: #f5f5f5;
+  --muted: #999999;
+  --border: #333333;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+}
+
+header {
+  background: #101010;
+  padding: 27px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 27px;
+  margin: 0;
+  letter-spacing: 1px;
+  color: var(--white);
+}
+
+header p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+#date {
+  font-size: 13px;
+}
+
+nav {
+  display: flex;
+  gap: 7px;
+  padding: 12px;
+  overflow-x: auto;
+  background: #111111;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+}
+
+nav button {
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+nav button.active {
+  background: #dedede;
+  color: #111111;
+}
+
+button {
+  border: 1px solid #555555;
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: #d2d2d2;
+  color: #111111;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .7;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 17px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+}
+
+h2 {
+  font-size: 20px;
+  color: var(--silver);
+  margin-top: 0;
+}
+
+h3 {
+  color: var(--white);
+}
+
+.muted {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.badge {
+  display: inline-block;
+  background: #303030;
+  color: #dedede;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: #1c1c1c;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 17px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  display: block;
+  color: var(--white);
+  font-size: 27px;
+  margin-top: 9px;
+}
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border-radius: 9px;
+  border: 1px solid #444444;
+  background: #101010;
+  color: white;
+  font-size: 15px;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #888888;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 1px solid #cccccc;
+}
+
+input[type="date"], input[type="time"] {
+  color-scheme: dark;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.task, .lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task.done .task-info {
+  text-decoration: line-through;
+  opacity: .5;
+}
+
+.task-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.small-btn {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.delete {
+  background: #343434;
+  color: white;
+  border-color: #555555;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 14px 0;
+  line-height: 1.5;
+}
+
+.day-buttons {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin-bottom: 15px;
+}
+
+.day-buttons button {
+  background: #292929;
+  color: white;
+  border-color: #444444;
+}
+
+.day-buttons button.active {
+  background: #dedede;
+  color: black;
+}
+
+.goal-progress {
+  height: 7px;
+  background: #333333;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.goal-progress div {
+  height: 100%;
+  background: #cccccc;
+}
+
+.ai-message {
+  background: #252525;
+  border: 1px solid #444444;
+  border-radius: 12px;
+  padding: 15px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777777;
+  font-size: 12px;
+}
+
+@media (max-width: 450px) {
+  .container {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .task {
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>STUDYMATE.</h1>
+  <p>Your personal student workspace.</p>
+  <p id="date"></p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)">Home</button>
+  <button onclick="showPage('homework',this)">Homework</button>
+  <button onclick="showPage('timetable',this)">Timetable</button>
+  <button onclick="showPage('goals',this)">Goals</button>
+  <button onclick="showPage('tutor',this)">AI Tutor</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+
+<section id="home" class="section active">
+
+  <div class="card">
+    <span class="badge">STUDENT DASHBOARD</span>
+    <h2 style="font-size:27px;margin-top:15px">
+      Welcome back.
+    </h2>
+    <p class="muted">A new day. A new opportunity to learn.</p>
+    <h3 id="greeting">Ready to study?</h3>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      Pending homework
+      <strong id="pendingCount">0</strong>
+    </div>
+    <div class="stat">
+      Completed homework
+      <strong id="completedCount">0</strong>
+    </div>
+    <div class="stat">
+      Scheduled lessons
+      <strong id="lessonCount">0</strong>
+    </div>
+    <div class="stat">
+      Study goals
+      <strong id="goalCount">0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Quick actions</h2>
+    <button onclick="showPage('homework')">+ Add homework</button>
+    <button onclick="showPage('timetable')">View timetable</button>
+  </div>
+
+  <div class="card">
+    <h2>Daily motivation</h2>
+    <p id="quote" class="muted">
+      Discipline creates progress. Keep going.
+    </p>
+    <button onclick="newQuote()">New quote</button>
+  </div>
+
+</section>
+
+<!-- HOMEWORK -->
+
+<section id="homework" class="section">
+
+  <div class="card">
+    <h2>Homework manager</h2>
+    <p class="muted">Organize your assignments and deadlines.</p>
+
+    <input id="taskName" placeholder="Enter homework name">
+
+    <select id="taskSubject">
+      <option>Mathematics</option>
+      <option>English</option>
+      <option>Science</option>
+      <option>History</option>
+      <option>Literature</option>
+      <option>Computer Science</option>
+      <option>Other</option>
+    </select>
+
+    <label class="muted">Deadline</label>
+    <input type="date" id="taskDate">
+
+    <button onclick="addTask()">+ Add assignment</button>
+  </div>
+
+  <div class="card">
+    <h2>My assignments</h2>
+    <div id="taskList"></div>
+  </div>
+
+</section>
+
+<!-- TIMETABLE -->
+
+<section id="timetable" class="section">
+
+  <div class="card">
+    <h2>Weekly timetable</h2>
+    <p class="muted">Create your own school schedule.</p>
+
+    <label class="muted">Day</label>
+    <select id="lessonDay">
+      <option>Monday</option>
+      <option>Tuesday</option>
+      <option>Wednesday</option>
+      <option>Thursday</option>
+      <option>Friday</option>
+      <option>Saturday</option>
+      <option>Sunday</option>
+    </select>
+
+    <input id="lessonName" placeholder="Subject name">
+    <input type="time" id="lessonTime">
+
+    <button onclick="addLesson()">+ Add lesson</button>
+  </div>
+
+  <div class="card">
+    <h2>My schedule</h2>
+    <div class="day-buttons" id="dayButtons"></div>
+    <div id="lessonList"></div>
+  </div>
+
+</section>
+
+<!-- GOALS -->
+
+<section id="goals" class="section">
+
+  <div class="card">
+    <h2>Study goals</h2>
+    <p class="muted">Set goals and track your progress.</p>
+
+    <input id="goalInput" placeholder="Write your study goal">
+
+    <button onclick="addGoal()">+ Add goal</button>
+
+    <div id="goalList"></div>
+  </div>
+
+  <div class="card">
+    <h2>My progress</h2>
+    <p id="goalProgressText" class="muted">0% completed</p>
+    <div class="goal-progress">
+      <div id="goalProgress" style="width:0%"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- AI TUTOR -->
+
+<section id="tutor" class="section">
+
+  <div class="card">
+    <span class="badge">AI LEARNING ASSISTANT</span>
+    <h2 style="margin-top:15px">AI Study Tutor</h2>
+
+    <p class="muted">
+      Your personal learning assistant is being developed.
+    </p>
+
+    <div class="ai-message">
+      <strong>STUDYMATE AI</strong>
+      <p class="muted">
+        Hello! I'm your future AI study assistant.
+        I'll help you understand lessons, practice subjects
+        and learn step by step.
+      </p>
+    </div>
+
+    <h3>Coming features</h3>
+    <p>• Homework explanations</p>
+    <p>• Mathematics assistance</p>
+    <p>• English practice</p>
+    <p>• Exam preparation</p>
+    <p>• Personalized study recommendations</p>
+
+    <span class="badge">AI CONNECTION COMING SOON</span>
+  </div>
+
+</section>
+
+</div>
+
+<footer>
+  STUDYMATE. | Made for students.
+</footer>
+
+<script>
+
+// NAVIGATION
+
+function showPage(id, button) {
+  document.querySelectorAll('.section').forEach(s =>
+    s.classList.remove('active')
+  );
+
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('nav button').forEach(b =>
+    b.classList.remove('active')
+  );
+
+  if (button) button.classList.add('active');
+
+  if (id === 'home') updateStats();
+}
+
+// STORAGE
+
+function loadData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
+}
+
+let tasks = loadData('smTasks');
+let lessons = loadData('smLessons');
+let goals = loadData('smGoals');
+
+function saveData() {
+  localStorage.setItem('smTasks', JSON.stringify(tasks));
+  localStorage.setItem('smLessons', JSON.stringify(lessons));
+  localStorage.setItem('smGoals', JSON.stringify(goals));
+  updateStats();
+}
+
+// HOMEWORK
+
+function addTask() {
+  const name = document.getElementById('taskName').value.trim();
+  const subject = document.getElementById('taskSubject').value;
+  const date = document.getElementById('taskDate').value;
+
+  if (!name) {
+    alert('Please enter homework name.');
+    return;
+  }
+
+  tasks.push({name, subject, date, done:false});
+
+  document.getElementById('taskName').value = '';
+  document.getElementById('taskDate').value = '';
+
+  saveData();
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.replaceChildren();
+
+  if (!tasks.length) {
+    list.textContent = 'No assignments yet. Add your first homework!';
+    list.className = 'empty';
+    return;
+  }
+
+  list.className = '';
+
+  tasks.forEach((task, i) => {
+    const row = document.createElement('div');
+    row.className = 'task' + (task.done ? ' done' : '');
+
+    const info = document.createElement('div');
+    info.className = 'task-info';
+
+    const title = document.createElement('strong');
+    title.textContent = task.name;
+
+    const details = document.createElement('p');
+    details.className = 'muted';
+    details.textContent = task.subject +
+      (task.date ? ' · Due: ' + task.date : '');
+
+    info.append(title, details);
+
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+
+    const done = document.createElement('button');
+    done.className = 'small-btn';
+    done.textContent = task.done ? 'Undo' : 'Done';
+    done.onclick = () => {
+      tasks[i].done = !tasks[i].done;
+      saveData();
+      renderTasks();
+    };
+
+    const del = document.createElement('button');
+    del.className = 'small-btn delete';
+    del.textContent = 'Delete';
+    del.onclick = () => {
+      tasks.splice(i, 1);
+      saveData();
+      renderTasks();
+    };
+
+    actions.append(done, del);
+    row.append(info, actions);
+    list.append(row);
+  });
+}
+
+// TIMETABLE
+
+const days = [
+  'Monday', 'Tuesday', 'Wednesday',
+  'Thursday', 'Friday', 'Saturday', 'Sunday'
+];
+
+let selectedDay = 'Monday';
+
+function addLesson() {
+  const day = document.getElementById('lessonDay').value;
+  const name = document.getElementById('lessonName').value.trim();
+  const time = document.getElementById('lessonTime').value;
+
+  if (!name || !time) {
+    alert('Enter a subject and time.');
+    return;
+  }
+
+  lessons.push({day, name, time});
+
+  document.getElementById('lessonName').value = '';
+  document.getElementById('lessonTime').value = '';
+
+  selectedDay = day;
+
+  saveData();
+  renderLessons();
+}
+
+function renderLessons() {
+  const buttons = document.getElementById('dayButtons');
+  buttons.replaceChildren();
+
+  days.forEach(day => {
+    const btn = document.createElement('button');
+    btn.textContent = day.slice(0, 3);
+
+    if (selectedDay === day) btn.classList.add('active');
+
+    btn.onclick = () => {
+      selectedDay = day;
+      renderLessons();
+    };
+
+    buttons.append(btn);
+  });
+
+  const list = document.getElementById('lessonList');
+  list.replaceChildren();
+
+  const filtered = lessons
+    .filter(l => l.day === selectedDay)
+    .sort((a, b) => a.time.localeCompare(b.time));
+
+  if (!filtered.length) {
+    list.textContent = 'No lessons scheduled for ' + selectedDay + '.';
+    list.className = 'empty';
+    return;
+  }
+
+  list.className = '';
+
+  filtered.forEach(lesson => {
+    const index = lessons.indexOf(lesson);
+
+    const row = document.createElement('div');
+    row.className = 'lesson';
+
+    const info = document.createElement('span');
+    info.textContent = lesson.time + ' — ' + lesson.name;
+
+    const del = document.createElement('button');
+    del.className = 'small-btn delete';
+    del.textContent = 'Delete';
+
+    del.onclick = () => {
+      lessons.splice(index, 1);
+      saveData();
+      renderLessons();
+    };
+
+    row.append(info, del);
+    list.append(row);
+  });
+}
+
+// GOALS
+
+function addGoal() {
+  const input = document.getElementById('goalInput');
+  const name = input.value.trim();
+
+  if (!name) {
+    alert('Please enter a goal.');
+    return;
+  }
+
+  goals.push({name, done:false});
+  input.value = '';
+
+  saveData();
+  renderGoals();
+}
+
+function renderGoals() {
+  const list = document.getElementById('goalList');
+  list.replaceChildren();
+
+  if (!goals.length) {
+    list.textContent = 'Your study goals will appear here.';
+    list.className = 'empty';
+  } else {
+    list.className = '';
+
+    goals.forEach((goal, i) => {
+      const row = document.createElement('div');
+      row.className = 'task' + (goal.done ? ' done' : '');
+
+      const name = document.createElement('span');
+      name.className = 'task-info';
+      name.textContent = goal.name;
+
+      const actions = document.createElement('div');
+      actions.className = 'task-actions';
+
+      const done = document.createElement('button');
+      done.className = 'small-btn';
+      done.textContent = goal.done ? 'Undo' : 'Done';
+
+      done.onclick = () => {
+        goals[i].done = !goals[i].done;
+        saveData();
+        renderGoals();
+      };
+
+      const del = document.createElement('button');
+      del.className = 'small-btn delete';
+      del.textContent = 'Delete';
+
+      del.onclick = () => {
+        goals.splice(i, 1);
+        saveData();
+        renderGoals();
+      };
+
+      actions.append(done, del);
+      row.append(name, actions);
+      list.append(row);
+    });
+  }
+
+  const completed = goals.filter(g => g.done).length;
+  const percent = goals.length
+    ? Math.round(completed / goals.length * 100)
+    : 0;
+
+  document.getElementById('goalProgressText').textContent =
+    percent + '% completed';
+
+  document.getElementById('goalProgress').style.width =
+    percent + '%';
+}
+
+// DASHBOARD
+
+function updateStats() {
+  document.getElementById('pendingCount').textContent =
+    tasks.filter(t => !t.done).length;
+
+  document.getElementById('completedCount').textContent =
+    tasks.filter(t => t.done).length;
+
+  document.getElementById('lessonCount').textContent =
+    lessons.length;
+
+  document.getElementById('goalCount').textContent =
+    goals.length;
+}
+
+// MOTIVATION
+
+const quotes = [
+  'Discipline creates progress. Keep going.',
+  'Small steps lead to big achievements.',
+  'Your future starts with what you learn today.',
+  'Consistency is the key to improvement.',
+  'Focus on progress, not perfection.'
+];
+
+function newQuote() {
+  const quote = quotes[
+    Math.floor(Math.random() * quotes.length)
+  ];
+
+  document.getElementById('quote').textContent = quote;
+}
+
+// DATE AND GREETING
+
+const now = new Date();
+
+document.getElementById('date').textContent =
+  now.toLocaleDateString(undefined, {
+    weekday:'long',
+    year:'numeric',
+    month:'long',
+    day:'numeric'
+  });
+
+const hour = now.getHours();
+
+document.getElementById('greeting').textContent =
+  hour < 12 ? 'Good morning.' :
+  hour < 18 ? 'Good afternoon.' :
+  'Good evening.';
+
+// INITIALIZE
+
+renderTasks();
+renderLessons();
+renderGoals();
+updateStats();
+
+</script>
+
+</body>
+</html>
